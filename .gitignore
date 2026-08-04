@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Тесты и кеши
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Окружение и данные
+.env
+*.db
+*.sqlite3
+data/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
