@@ -2,10 +2,14 @@
 
 from decimal import Decimal
 from html import escape
+from typing import TYPE_CHECKING
 
 from app.config import settings
 from app.db.models import Operation
 from app.services.dates import to_local
+
+if TYPE_CHECKING:
+    from app.services.reports import BalanceReport
 
 CURRENCY_SIGNS = {"RUB": "₽", "USD": "$", "EUR": "€", "KZT": "₸"}
 NBSP = " "
@@ -35,3 +39,18 @@ def format_operation(operation: Operation) -> str:
     if operation.comment:
         text += f" <i>({escape(operation.comment)})</i>"
     return f"{text}\n<code>#{operation.id}</code> · {date}"
+
+
+def render_balance(report: "BalanceReport") -> str:
+    """Текст ответа на команду /balance."""
+    icon = "📈" if report.balance >= 0 else "📉"
+    return (
+        f"{icon} <b>Баланс: {format_amount(report.balance)}</b>\n\n"
+        f"За всё время\n"
+        f"  Доходы: {format_amount(report.income)}\n"
+        f"  Расходы: {format_amount(report.expense)}\n"
+        f"  Операций: {report.operations}\n\n"
+        f"Текущий месяц ({report.month})\n"
+        f"  Доходы: {format_amount(report.month_income)}\n"
+        f"  Расходы: {format_amount(report.month_expense)}"
+    )
