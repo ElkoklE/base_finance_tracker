@@ -101,15 +101,17 @@ async def get_operation(
 async def list_operations(
     session: AsyncSession,
     user_id: int,
-    limit: int = 10,
+    limit: int | None = 10,
     offset: int = 0,
     start: datetime | None = None,
     end: datetime | None = None,
+    ascending: bool = False,
 ) -> Sequence[Operation]:
-    """Возвращает операции пользователя от новых к старым."""
+    """Возвращает операции пользователя; limit=None — без ограничения."""
     stmt = select(Operation).where(Operation.user_id == user_id)
     stmt = _period(stmt, start, end)
-    stmt = stmt.order_by(Operation.created_at.desc(), Operation.id.desc())
+    order = (Operation.created_at, Operation.id)
+    stmt = stmt.order_by(*(column.asc() if ascending else column.desc() for column in order))
     stmt = stmt.limit(limit).offset(offset)
     result = await session.scalars(stmt)
     return result.all()
