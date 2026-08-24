@@ -8,7 +8,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.types import BotCommand
 
-from app.bot.handlers import common, fallback, operations, reports
+from app.bot.handlers import common, export, fallback, operations, reports
 from app.bot.middlewares import AuthMiddleware, DbSessionMiddleware
 from app.config import settings
 from app.db.session import dispose_db, init_db
@@ -38,6 +38,7 @@ def build_dispatcher() -> Dispatcher:
     dispatcher.include_router(common.router)
     dispatcher.include_router(operations.router)
     dispatcher.include_router(reports.router)
+    dispatcher.include_router(export.router)
     dispatcher.include_router(fallback.router)
     return dispatcher
 
