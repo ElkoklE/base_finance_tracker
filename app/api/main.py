@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 from app.api.deps import verify_api_key
+from app.api.routes import router
 from app.db.session import dispose_db, init_db
 from app.logging_setup import setup_logging
 
@@ -33,6 +34,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
         dependencies=[Depends(verify_api_key)],
     )
+
+    app.include_router(router)
 
     @app.get("/health", tags=["service"], summary="Проверка доступности")
     async def health() -> dict[str, str]:
