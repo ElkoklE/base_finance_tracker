@@ -19,6 +19,8 @@ from app.services.export import build_filename, export_operations
 from app.services.parser import ParseError, normalize_category, parse_operation
 from app.services.reports import build_month_report
 
+UNPROCESSABLE = 422
+
 router = APIRouter(prefix="/api/v1")
 
 users_router = APIRouter(prefix="/users", tags=["users"])
@@ -33,9 +35,7 @@ def _parse_month_or_422(month: str | None) -> tuple[int, int] | None:
     try:
         return parse_month(month)
     except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error)
-        ) from error
+        raise HTTPException(status_code=UNPROCESSABLE, detail=str(error)) from error
 
 
 async def _require_user(session: SessionDep, user_id: int) -> None:
@@ -121,9 +121,7 @@ async def create_operation_from_text(
     try:
         parsed = parse_operation(payload.text)
     except ParseError as error:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error)
-        ) from error
+        raise HTTPException(status_code=UNPROCESSABLE, detail=str(error)) from error
 
     await repository.get_or_create_user(session, user_id)
     operation = await repository.add_operation(

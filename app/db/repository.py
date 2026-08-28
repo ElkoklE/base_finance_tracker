@@ -174,10 +174,11 @@ async def get_totals(
     end: datetime | None = None,
 ) -> Totals:
     """Доходы и расходы за период; расход возвращается положительным числом."""
-    amount = func.coalesce(func.sum(Operation.amount), 0)
+    def total(condition) -> object:  # noqa: ANN001
+        return cast(func.coalesce(func.sum(Operation.amount).filter(condition), 0), Integer)
+
     stmt = select(
-        cast(amount.filter(Operation.amount > 0), Integer),
-        cast(amount.filter(Operation.amount < 0), Integer),
+        total(Operation.amount > 0), total(Operation.amount < 0)
     ).where(Operation.user_id == user_id)
     income, expense = (await session.execute(_period(stmt, start, end))).one()
     return Totals(income=from_minor(income), expense=-from_minor(expense))
