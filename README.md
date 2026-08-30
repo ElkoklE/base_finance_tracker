@@ -102,3 +102,17 @@ tests/              pytest: парсер, репозиторий, API
 ```bash
 pytest
 ```
+
+Покрыты парсер команд, CRUD-слой с агрегатами и все эндпоинты API
+(тесты идут на отдельной базе в памяти).
+
+## Полезные команды
+
+```bash
+make install   # установка зависимостей
+make bot       # запуск бота
+make api       # запуск REST API
+make test      # тесты
+```
+
+Примеры запросов к API — [docs/api_examples.md](docs/api_examples.md).
