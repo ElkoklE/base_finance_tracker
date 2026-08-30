@@ -9,7 +9,7 @@ from aiogram.enums import ParseMode
 from aiogram.types import BotCommand
 
 from app.bot.handlers import common, export, fallback, operations, reports
-from app.bot.middlewares import AuthMiddleware, DbSessionMiddleware
+from app.bot.middlewares import AuthMiddleware, DbSessionMiddleware, MetricsMiddleware
 from app.config import settings
 from app.db.session import dispose_db, init_db
 from app.logging_setup import setup_logging
@@ -34,6 +34,7 @@ def build_dispatcher() -> Dispatcher:
     for observer in (dispatcher.message, dispatcher.callback_query):
         observer.middleware(DbSessionMiddleware())
         observer.middleware(AuthMiddleware())
+        observer.middleware(MetricsMiddleware())
 
     dispatcher.include_router(common.router)
     dispatcher.include_router(operations.router)

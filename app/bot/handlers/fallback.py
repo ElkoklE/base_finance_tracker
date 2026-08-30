@@ -2,13 +2,18 @@
 
 from aiogram import F, Router
 from aiogram.types import Message
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db.models import User
+from app.services.tracking import PARSE_FAILED, track
 
 router = Router(name="fallback")
 
 
 @router.message(F.text)
-async def unknown_message(message: Message) -> None:
-    """Подсказывает формат ввода."""
+async def unknown_message(message: Message, session: AsyncSession, user: User) -> None:
+    """Подсказывает формат ввода и фиксирует непонятый текст."""
+    await track(session, user.id, PARSE_FAILED, message.text)
     await message.answer(
         "Не понял сообщение 🤔\n"
         "Отправьте операцию в формате <code>+5000 зарплата</code> "
