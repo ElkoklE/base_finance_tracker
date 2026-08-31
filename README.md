@@ -27,7 +27,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-cp .env.example .env               # укажите BOT_TOKEN от @BotFather
+cp .env .env               # укажите BOT_TOKEN от @BotFather
 python -m app.bot                  # запуск бота
 python -m app.api                  # запуск REST API (в отдельном терминале)
 ```
