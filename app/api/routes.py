@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from app.api.deps import SessionDep
 from app.api.schemas import (
     BalanceRead,
+    MetricsRead,
     MonthStatsRead,
     OperationCreate,
     OperationList,
@@ -16,6 +17,7 @@ from app.api.schemas import (
 from app.db import repository
 from app.services.dates import month_bounds, parse_month
 from app.services.export import build_filename, export_operations
+from app.services.metrics import DEFAULT_PERIOD_DAYS, build_metrics
 from app.services.parser import ParseError, normalize_category, parse_operation
 from app.services.reports import build_month_report
 
@@ -26,6 +28,7 @@ router = APIRouter(prefix="/api/v1")
 users_router = APIRouter(prefix="/users", tags=["users"])
 operations_router = APIRouter(prefix="/users/{user_id}/operations", tags=["operations"])
 reports_router = APIRouter(prefix="/users/{user_id}", tags=["reports"])
+metrics_router = APIRouter(prefix="/metrics", tags=["metrics"])
 
 
 def _parse_month_or_422(month: str | None) -> tuple[int, int] | None:
@@ -237,6 +240,17 @@ async def export_csv(
     )
 
 
+@metrics_router.get("", response_model=MetricsRead, summary="Продуктовые метрики")
+async def read_metrics(
+    session: SessionDep,
+    days: int = Query(default=DEFAULT_PERIOD_DAYS, ge=1, le=365),
+) -> MetricsRead:
+    """Метрики по всем пользователям для проверки MVP-гипотезы."""
+    report = await build_metrics(session, days=days)
+    return MetricsRead.model_validate(report)
+
+
+router.include_router(metrics_router)
 router.include_router(users_router)
 router.include_router(operations_router)
 router.include_router(reports_router)

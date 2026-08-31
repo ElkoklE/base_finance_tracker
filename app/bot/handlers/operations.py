@@ -18,6 +18,7 @@ from app.db.repository import (
 )
 from app.services.formatting import format_amount, format_operation
 from app.services.parser import ParseError, looks_like_operation, parse_operation
+from app.services.tracking import OPERATION_ADDED, OPERATION_DELETED, PARSE_FAILED, track
 
 router = Router(name="operations")
 
@@ -27,6 +28,7 @@ async def _save_and_answer(message: Message, session: AsyncSession, user: User, 
     try:
         parsed = parse_operation(text)
     except ParseError as error:
+        await track(session, user.id, PARSE_FAILED, text)
         await message.answer(f"⚠️ {error}")
         return
 
@@ -36,6 +38,12 @@ async def _save_and_answer(message: Message, session: AsyncSession, user: User, 
         amount=parsed.amount,
         category=parsed.category,
         comment=parsed.comment,
+    )
+    await track(
+        session,
+        user.id,
+        OPERATION_ADDED,
+        f"{'income' if parsed.is_income else 'expense'}:{parsed.category}",
     )
     balance = await get_balance(session, user.id)
 
@@ -123,6 +131,7 @@ async def cmd_delete(
         await message.answer(f"Операция <code>#{raw}</code> не найдена.")
         return
 
+    await track(session, user.id, OPERATION_DELETED)
     balance = await get_balance(session, user.id)
     await message.answer(
         f"🗑 Операция <code>#{raw}</code> удалена.\nБаланс: <b>{format_amount(balance)}</b>"
@@ -139,6 +148,7 @@ async def callback_delete(
     await callback.answer("Удалено" if deleted else "Операция не найдена")
 
     if deleted and callback.message:
+        await track(session, user.id, OPERATION_DELETED)
         balance = await get_balance(session, user.id)
         await callback.message.edit_text(
             f"🗑 Операция <code>#{operation_id}</code> удалена.\n"

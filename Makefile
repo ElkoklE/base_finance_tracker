@@ -1,4 +1,4 @@
-.PHONY: install bot api test clean
+.PHONY: install bot api metrics test clean
 
 install:
 	pip install -r requirements.txt
@@ -8,6 +8,9 @@ bot:
 
 api:
 	python -m app.api
+
+metrics:
+	python -m app.metrics_cli
 
 test:
 	pytest

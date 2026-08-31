@@ -98,3 +98,41 @@ class MonthStatsRead(BaseModel):
     operations: int
     expenses_by_category: list[CategoryRead]
     incomes_by_category: list[CategoryRead]
+
+
+class MetricsRead(BaseModel):
+    """Продуктовые метрики MVP."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    generated_at: datetime
+    period_days: int
+
+    users_total: int
+    users_new: int
+    users_activated: int
+    activation_rate: float | None
+    median_minutes_to_first: float | None
+
+    dau: int
+    wau: int
+
+    operations_total: int
+    operations_period: int
+    operations_per_active_user: float | None
+
+    retention_d1: float | None
+    retention_d7: float | None
+
+    habit_rate: float | None
+    habit_users: int
+    habit_cohort_mature: int
+
+    parse_error_rate: float | None
+    parse_failed: int
+    reports_usage_rate: float | None
+
+    top_events: list[tuple[str, int]]
+    top_categories: list[tuple[str, int]]
+
+    hypothesis_confirmed: bool
